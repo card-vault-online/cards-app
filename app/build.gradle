@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Номер версии растёт сам с каждой сборкой на GitHub
+def buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+def keystoreFile = System.getenv("KEYSTORE_FILE")
+
+android {
+    namespace 'io.github.cardvaultonline.cards'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.cardvaultonline.cards'
+        minSdk 21
+        targetSdk 34
+        versionCode buildNumber
+        versionName "1.0." + buildNumber
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile) {
+                storeFile file(keystoreFile)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias "cards"
+                keyPassword System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Без ключа в секретах GitHub собираем с временным ключом, чтобы APK всё равно получился
+            signingConfig keystoreFile ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
